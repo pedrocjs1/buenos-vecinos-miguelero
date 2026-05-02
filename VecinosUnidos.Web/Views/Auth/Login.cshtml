@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <h3 class="mb-4 text-center"><i class="bi bi-box-arrow-in-right text-primary me-2"></i>Iniciar sesión</h3>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" class="form-control" id="password" required minlength="6" />
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Entrar</button>
+                <p class="text-center mt-3 mb-0 small">¿No tenés cuenta? <a href="/Auth/Register">Registrate</a></p>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            const data = await VU.api('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('password').value
+                })
+            });
+            VU.setAuth(data);
+            window.location.href = '/Home/Dashboard';
+        } catch (err) {
+            VU.showAlert(err.message, 'danger');
+        }
+    });
+</script>
+}

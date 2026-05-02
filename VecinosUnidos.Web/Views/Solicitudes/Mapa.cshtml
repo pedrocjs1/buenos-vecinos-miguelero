@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Mapa de solicitudes";
+    var apiKey = ViewBag.GoogleMapsApiKey as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-map text-primary me-2"></i>Solicitudes pendientes cercanas</h2>
+    <div class="d-flex align-items-center gap-2">
+        <label class="small mb-0">Radio (km)</label>
+        <input type="number" id="radio" class="form-control form-control-sm" style="width:90px" value="10" min="1" />
+        <button class="btn btn-sm btn-primary" id="btnRecargar"><i class="bi bi-arrow-clockwise"></i> Buscar</button>
+    </div>
+</div>
+
+<div id="mapContainer" style="height:600px"></div>
+
+@section Scripts {
+<script>
+    if (!VU.requireAuth()) { /* redirect */ }
+
+    let map, infoWindow, currentLat = -34.6037, currentLng = -58.3816;
+    const markers = [];
+
+    function initMap() {
+        map = new google.maps.Map(document.getElementById('mapContainer'), {
+            center: { lat: currentLat, lng: currentLng }, zoom: 13
+        });
+        infoWindow = new google.maps.InfoWindow();
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                currentLat = pos.coords.latitude;
+                currentLng = pos.coords.longitude;
+                map.setCenter({ lat: currentLat, lng: currentLng });
+                cargar();
+            }, () => cargar());
+        } else {
+            cargar();
+        }
+    }
+
+    async function cargar() {
+        markers.forEach(m => m.setMap(null));
+        markers.length = 0;
+        const radio = document.getElementById('radio').value || 10;
+        try {
+            const items = await VU.api(`/solicitudes/cercanas?lat=${currentLat}&lng=${currentLng}&distanciaKm=${radio}`);
+            items.forEach(s => {
+                const marker = new google.maps.Marker({
+                    position: { lat: s.latitud, lng: s.longitud }, map, title: s.titulo
+                });
+                marker.addListener('click', () => {
+                    infoWindow.setContent(`
+                        <div style="max-width:240px">
+                            <h6 style="margin:0 0 4px">${escapeHtml(s.titulo)}</h6>
+                            <p style="margin:0 0 6px;font-size:12px">${escapeHtml(s.descripcion)}</p>
+                            <small><b>Distancia:</b> ${s.distanciaKm} km</small><br>
+                            <small><b>Solicitante:</b> ${escapeHtml(s.usuarioSolicitanteNombre || '-')}</small>
+                        </div>`);
+                    infoWindow.open(map, marker);
+                });
+                markers.push(marker);
+            });
+            VU.showAlert(`${items.length} solicitudes encontradas`, 'info');
+        } catch (err) { VU.showAlert(err.message, 'danger'); }
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    document.getElementById('btnRecargar').addEventListener('click', cargar);
+    window.initMap = initMap;
+</script>
+<script async src="https://maps.googleapis.com/maps/api/js?key=@apiKey&callback=initMap"></script>
+}

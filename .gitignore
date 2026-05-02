@@ -1,0 +1,87 @@
+# =================================================
+# .NET / C#
+# =================================================
+bin/
+obj/
+out/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.cache
+*.swp
+.vs/
+*.nupkg
+*.snupkg
+
+# =================================================
+# Visual Studio / Rider / VS Code
+# =================================================
+.idea/
+*.iml
+.vscode/
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+*.DotSettings.user
+.claude/
+
+# =================================================
+# Android / Gradle
+# =================================================
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+android/captures/
+android/local.properties
+android/.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+android/.kotlin/
+android/app/release/
+android/app/debug/
+
+# Keystores y secretos Android
+*.jks
+*.keystore
+keystore.properties
+
+# =================================================
+# Sistema operativo
+# =================================================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# =================================================
+# Logs y entornos
+# =================================================
+*.log
+logs/
+.env
+.env.local
+.env.*.local
+appsettings.Local.json
+appsettings.*.Local.json
+
+# =================================================
+# Test results / coverage
+# =================================================
+TestResults/
+coverage*
+*.coverage
+*.coveragexml
+
+# =================================================
+# Otros
+# =================================================
+node_modules/
+*.bak
+*.tmp

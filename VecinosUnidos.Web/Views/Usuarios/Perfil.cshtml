@@ -1,0 +1,103 @@
+@{
+    ViewData["Title"] = "Mi perfil";
+}
+
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <div class="card p-4">
+            <h4 class="mb-3"><i class="bi bi-person-circle text-primary me-2"></i>Datos personales</h4>
+            <form id="perfilForm">
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" class="form-control" id="nombre" required minlength="2" maxlength="100" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" disabled />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Teléfono</label>
+                    <input type="tel" class="form-control" id="telefono" required maxlength="30" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Rol</label>
+                    <input type="text" class="form-control" id="rol" disabled />
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Guardar cambios</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0">Reputación</h5>
+                    <small class="text-muted"><span id="cantResenas">0</span> reseñas recibidas</small>
+                </div>
+                <div class="display-6 text-warning" id="promedioReputacion">0.0 <i class="bi bi-star-fill"></i></div>
+            </div>
+        </div>
+        <div class="card p-4">
+            <h5 class="mb-3">Reseñas recibidas</h5>
+            <div id="resenasList">Cargando...</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    if (!VU.requireAuth()) { /* redirect */ }
+
+    const user = VU.getUser();
+
+    function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function cargar() {
+        try {
+            const u = await VU.api(`/usuarios/${user.usuarioId}`);
+            document.getElementById('nombre').value = u.nombre;
+            document.getElementById('email').value = u.email;
+            document.getElementById('telefono').value = u.telefono;
+            document.getElementById('rol').value = VU.Rol[u.rol];
+
+            const rep = await VU.api(`/usuarios/${user.usuarioId}/reputacion`);
+            document.getElementById('promedioReputacion').innerHTML = `${rep.promedio.toFixed(1)} <i class="bi bi-star-fill"></i>`;
+            document.getElementById('cantResenas').textContent = rep.cantidadResenas;
+
+            const resenas = await VU.api(`/resenas/usuario/${user.usuarioId}`);
+            const list = document.getElementById('resenasList');
+            if (resenas.length === 0) {
+                list.innerHTML = '<p class="text-muted">Aún no recibiste reseñas.</p>';
+            } else {
+                list.innerHTML = resenas.map(r => `
+                    <div class="border-bottom py-2">
+                        <div class="d-flex justify-content-between">
+                            <strong>${escapeHtml(r.autorNombre || 'Anónimo')}</strong>
+                            <span class="text-warning">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                        </div>
+                        <p class="mb-1">${escapeHtml(r.comentario)}</p>
+                        <small class="text-muted">${new Date(r.fechaCreacion).toLocaleDateString()}</small>
+                    </div>`).join('');
+            }
+        } catch (err) { VU.showAlert(err.message, 'danger'); }
+    }
+
+    document.getElementById('perfilForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            await VU.api(`/usuarios/${user.usuarioId}`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    nombre: document.getElementById('nombre').value,
+                    telefono: document.getElementById('telefono').value
+                })
+            });
+            VU.showAlert('Perfil actualizado', 'success');
+        } catch (err) { VU.showAlert(err.message, 'danger'); }
+    });
+
+    cargar();
+</script>
+}

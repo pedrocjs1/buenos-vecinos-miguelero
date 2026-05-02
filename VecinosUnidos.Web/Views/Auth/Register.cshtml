@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "Registrarse";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h3 class="mb-4 text-center"><i class="bi bi-person-plus text-primary me-2"></i>Crear cuenta</h3>
+            <form id="registerForm">
+                <div class="mb-3">
+                    <label class="form-label">Nombre completo</label>
+                    <input type="text" class="form-control" id="nombre" required minlength="2" maxlength="100" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" required maxlength="150" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Teléfono</label>
+                    <input type="tel" class="form-control" id="telefono" required maxlength="30" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" class="form-control" id="password" required minlength="6" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tipo de usuario</label>
+                    <select class="form-select" id="rol" required>
+                        <option value="">Seleccioná un rol...</option>
+                        <option value="2">Solicitante (necesito ayuda)</option>
+                        <option value="1">Voluntario (quiero ayudar)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-person-plus me-1"></i>Crear cuenta</button>
+                <p class="text-center mt-3 mb-0 small">¿Ya tenés cuenta? <a href="/Auth/Login">Iniciá sesión</a></p>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            const data = await VU.api('/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    nombre: document.getElementById('nombre').value,
+                    email: document.getElementById('email').value,
+                    telefono: document.getElementById('telefono').value,
+                    password: document.getElementById('password').value,
+                    rol: parseInt(document.getElementById('rol').value, 10)
+                })
+            });
+            VU.setAuth(data);
+            VU.showAlert('¡Cuenta creada con éxito!', 'success');
+            setTimeout(() => window.location.href = '/Home/Dashboard', 800);
+        } catch (err) {
+            VU.showAlert(err.message, 'danger');
+        }
+    });
+</script>
+}

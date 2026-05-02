@@ -1,0 +1,45 @@
+body {
+    background-color: #f5f7fb;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border-radius: 0.75rem;
+}
+
+.btn-primary {
+    background-color: #2b6cb0;
+    border-color: #2b6cb0;
+}
+
+#mapContainer {
+    height: 450px;
+    width: 100%;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.estado-badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+}
+
+.rating-stars {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #cbd5e0;
+}
+
+.rating-stars.selected,
+.rating-stars:hover {
+    color: #f6ad55;
+}
+
+.solicitud-card {
+    transition: transform 0.15s ease-in-out;
+}
+
+.solicitud-card:hover {
+    transform: translateY(-2px);
+}

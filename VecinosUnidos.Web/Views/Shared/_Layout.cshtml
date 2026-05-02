@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Vecinos Unidos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <script>
+        window.API_BASE_URL = '@(ViewBag.ApiBaseUrl ?? "http://localhost:5000/api")';
+    </script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-people-fill me-2"></i>Vecinos Unidos
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav me-auto" id="navAuth">
+                    <li class="nav-item d-none auth-only">
+                        <a class="nav-link" href="/Home/Dashboard"><i class="bi bi-house"></i> Inicio</a>
+                    </li>
+                    <li class="nav-item d-none auth-only">
+                        <a class="nav-link" href="/Solicitudes/Lista"><i class="bi bi-list-check"></i> Solicitudes</a>
+                    </li>
+                    <li class="nav-item d-none auth-only">
+                        <a class="nav-link" href="/Solicitudes/Mapa"><i class="bi bi-map"></i> Mapa</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item d-none auth-only">
+                        <a class="nav-link" href="/Usuarios/Perfil"><i class="bi bi-person-circle"></i> <span id="navUserName">Mi Perfil</span></a>
+                    </li>
+                    <li class="nav-item d-none auth-only">
+                        <button class="btn btn-outline-light ms-2" id="btnLogout"><i class="bi bi-box-arrow-right"></i> Salir</button>
+                    </li>
+                    <li class="nav-item d-none guest-only">
+                        <a class="nav-link" href="/Auth/Login">Iniciar sesión</a>
+                    </li>
+                    <li class="nav-item d-none guest-only">
+                        <a class="btn btn-light text-primary ms-2" href="/Auth/Register">Registrarse</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main role="main" class="flex-grow-1 py-4">
+        <div class="container">
+            <div id="alertContainer"></div>
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="bg-dark text-light py-3 mt-auto">
+        <div class="container text-center small">
+            &copy; @DateTime.Now.Year Vecinos Unidos &middot; Proyecto académico
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

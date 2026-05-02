@@ -1,0 +1,65 @@
+@{
+    ViewData["Title"] = "Solicitudes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-list-check text-primary me-2"></i>Listado de solicitudes</h2>
+    <select id="filtroEstado" class="form-select w-auto">
+        <option value="">Todas</option>
+        <option value="1">Pendientes</option>
+        <option value="2">Aceptadas</option>
+        <option value="3">Atendidas</option>
+        <option value="4">Canceladas</option>
+    </select>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover bg-white rounded shadow-sm">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Título</th>
+                <th>Solicitante</th>
+                <th>Voluntario</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+    if (!VU.requireAuth()) { /* redirect */ }
+
+    function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function cargar() {
+        const estado = document.getElementById('filtroEstado').value;
+        try {
+            const path = estado ? `/solicitudes?estado=${estado}` : '/solicitudes';
+            const items = await VU.api(path);
+            const tbody = document.getElementById('tbody');
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Sin solicitudes</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = items.map(s => `
+                <tr>
+                    <td>${s.id}</td>
+                    <td>${escapeHtml(s.titulo)}</td>
+                    <td>${escapeHtml(s.usuarioSolicitanteNombre || '-')}</td>
+                    <td>${escapeHtml(s.voluntarioAsignadoNombre || '-')}</td>
+                    <td><span class="badge ${VU.EstadoBadge[s.estado]}">${VU.Estado[s.estado]}</span></td>
+                    <td>${new Date(s.fechaCreacion).toLocaleDateString()}</td>
+                </tr>`).join('');
+        } catch (err) { VU.showAlert(err.message, 'danger'); }
+    }
+
+    document.getElementById('filtroEstado').addEventListener('change', cargar);
+    cargar();
+</script>
+}

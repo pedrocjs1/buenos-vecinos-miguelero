@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Calificar";
+    var solicitudId = ViewBag.SolicitudId as int?;
+    var destinatarioId = ViewBag.DestinatarioId as int?;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h3 class="mb-4"><i class="bi bi-star text-warning me-2"></i>Dejar reseña</h3>
+            <form id="resenaForm">
+                <input type="hidden" id="solicitudId" value="@solicitudId" />
+                <input type="hidden" id="destinatarioId" value="@destinatarioId" />
+
+                <div class="mb-3 text-center">
+                    <label class="form-label d-block">Calificación</label>
+                    <div id="ratingStars">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <i class="bi bi-star-fill rating-stars" data-value="@i"></i>
+                        }
+                    </div>
+                    <input type="hidden" id="rating" value="0" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Comentario</label>
+                    <textarea class="form-control" id="comentario" rows="4" maxlength="1000" placeholder="Contanos cómo fue la experiencia..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send"></i> Enviar reseña</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    if (!VU.requireAuth()) { /* redirect */ }
+
+    document.querySelectorAll('.rating-stars').forEach(star => {
+        star.addEventListener('click', () => {
+            const value = parseInt(star.dataset.value, 10);
+            document.getElementById('rating').value = value;
+            document.querySelectorAll('.rating-stars').forEach((s, i) => {
+                s.classList.toggle('selected', i < value);
+            });
+        });
+    });
+
+    document.getElementById('resenaForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rating = parseInt(document.getElementById('rating').value, 10);
+        const solicitudId = parseInt(document.getElementById('solicitudId').value, 10);
+        const destinatarioId = parseInt(document.getElementById('destinatarioId').value, 10);
+        if (!rating || rating < 1) { VU.showAlert('Seleccioná una calificación', 'warning'); return; }
+        if (!solicitudId || !destinatarioId) { VU.showAlert('Faltan datos de la solicitud', 'warning'); return; }
+
+        try {
+            await VU.api('/resenas', {
+                method: 'POST',
+                body: JSON.stringify({
+                    rating,
+                    comentario: document.getElementById('comentario').value,
+                    solicitudId,
+                    destinatarioId
+                })
+            });
+            VU.showAlert('Reseña enviada', 'success');
+            setTimeout(() => window.location.href = '/Home/Dashboard', 800);
+        } catch (err) { VU.showAlert(err.message, 'danger'); }
+    });
+</script>
+}

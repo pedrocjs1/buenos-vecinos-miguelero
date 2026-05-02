@@ -1,0 +1,91 @@
+@{
+    ViewData["Title"] = "Nueva solicitud";
+    var apiKey = ViewBag.GoogleMapsApiKey as string;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h3 class="mb-4"><i class="bi bi-plus-circle text-primary me-2"></i>Nueva solicitud de ayuda</h3>
+            <form id="crearForm">
+                <div class="mb-3">
+                    <label class="form-label">Título</label>
+                    <input type="text" class="form-control" id="titulo" required maxlength="150" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-control" id="descripcion" rows="4" required maxlength="2000"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ubicación (clic en el mapa para fijar el punto)</label>
+                    <div id="mapContainer"></div>
+                    <small class="text-muted" id="coordenadas">Sin ubicación seleccionada</small>
+                    <input type="hidden" id="latitud" />
+                    <input type="hidden" id="longitud" />
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Publicar solicitud</button>
+                <a href="/Home/Dashboard" class="btn btn-link">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    if (!VU.requireAuth()) { /* redirect */ }
+
+    let map, marker;
+
+    function initMap() {
+        const center = { lat: -34.6037, lng: -58.3816 }; // Buenos Aires por defecto
+        map = new google.maps.Map(document.getElementById('mapContainer'), { center, zoom: 13 });
+        map.addListener('click', e => fijarPunto(e.latLng));
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                map.setCenter(here);
+                map.setZoom(15);
+            });
+        }
+    }
+
+    function fijarPunto(latLng) {
+        if (marker) marker.setMap(null);
+        marker = new google.maps.Marker({ position: latLng, map, draggable: true });
+        marker.addListener('dragend', e => actualizarCoords(e.latLng));
+        actualizarCoords(latLng);
+    }
+
+    function actualizarCoords(latLng) {
+        const lat = latLng.lat();
+        const lng = latLng.lng();
+        document.getElementById('latitud').value = lat;
+        document.getElementById('longitud').value = lng;
+        document.getElementById('coordenadas').textContent = `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`;
+    }
+    window.initMap = initMap;
+
+    document.getElementById('crearForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const lat = parseFloat(document.getElementById('latitud').value);
+        const lng = parseFloat(document.getElementById('longitud').value);
+        if (!lat || !lng) { VU.showAlert('Seleccioná un punto en el mapa.', 'warning'); return; }
+
+        try {
+            await VU.api('/solicitudes', {
+                method: 'POST',
+                body: JSON.stringify({
+                    titulo: document.getElementById('titulo').value,
+                    descripcion: document.getElementById('descripcion').value,
+                    latitud: lat,
+                    longitud: lng
+                })
+            });
+            VU.showAlert('Solicitud publicada', 'success');
+            setTimeout(() => window.location.href = '/Home/Dashboard', 800);
+        } catch (err) { VU.showAlert(err.message, 'danger'); }
+    });
+</script>
+<script async src="https://maps.googleapis.com/maps/api/js?key=@apiKey&callback=initMap"></script>
+}

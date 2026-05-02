@@ -1,0 +1,101 @@
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div id="dashboardContent"></div>
+
+@section Scripts {
+<script>
+    if (!VU.requireAuth()) { /* redirect */ }
+
+    const user = VU.getUser();
+    const root = document.getElementById('dashboardContent');
+
+    function badgeFor(estado) {
+        return `<span class="badge estado-badge ${VU.EstadoBadge[estado]}">${VU.Estado[estado]}</span>`;
+    }
+
+    function renderSolicitudesGrid(items, opts = {}) {
+        if (!items || items.length === 0) {
+            return `<div class="alert alert-info">No hay solicitudes para mostrar.</div>`;
+        }
+        return `<div class="row g-3">${items.map(s => `
+            <div class="col-md-6 col-lg-4">
+                <div class="card solicitud-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">${escapeHtml(s.titulo)}</h5>
+                            ${badgeFor(s.estado)}
+                        </div>
+                        <p class="card-text text-muted small">${escapeHtml(s.descripcion).slice(0, 120)}${s.descripcion.length > 120 ? '...' : ''}</p>
+                        <p class="small mb-1"><i class="bi bi-person"></i> ${escapeHtml(s.usuarioSolicitanteNombre || '-')}</p>
+                        <p class="small text-muted mb-2"><i class="bi bi-calendar"></i> ${new Date(s.fechaCreacion).toLocaleDateString()}</p>
+                        ${opts.mostrarAceptar && s.estado === 1 ? `<button class="btn btn-sm btn-success w-100" onclick="aceptarSolicitud(${s.id})"><i class="bi bi-check2"></i> Aceptar</button>` : ''}
+                        ${opts.mostrarAtender && s.estado === 2 && s.voluntarioAsignadoId === user.usuarioId ? `<button class="btn btn-sm btn-primary w-100" onclick="atenderSolicitud(${s.id})"><i class="bi bi-check2-all"></i> Marcar atendida</button>` : ''}
+                        ${opts.mostrarCancelar && s.estado === 1 ? `<button class="btn btn-sm btn-outline-danger w-100 mt-1" onclick="cancelarSolicitud(${s.id})"><i class="bi bi-x"></i> Cancelar</button>` : ''}
+                        ${opts.mostrarResena && s.estado === 3 ? `<a class="btn btn-sm btn-warning w-100 mt-1" href="/Resenas/Crear?solicitudId=${s.id}&destinatarioId=${opts.destinatarioForResena(s)}"><i class="bi bi-star"></i> Reseñar</a>` : ''}
+                    </div>
+                </div>
+            </div>`).join('')}</div>`;
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function aceptarSolicitud(id) {
+        try { await VU.api(`/solicitudes/${id}/aceptar`, { method: 'PUT' }); VU.showAlert('Solicitud aceptada', 'success'); cargar(); }
+        catch (err) { VU.showAlert(err.message, 'danger'); }
+    }
+    async function atenderSolicitud(id) {
+        if (!confirm('¿Marcar como atendida?')) return;
+        try { await VU.api(`/solicitudes/${id}/atender`, { method: 'PUT' }); VU.showAlert('Solicitud marcada como atendida', 'success'); cargar(); }
+        catch (err) { VU.showAlert(err.message, 'danger'); }
+    }
+    async function cancelarSolicitud(id) {
+        if (!confirm('¿Cancelar esta solicitud?')) return;
+        try { await VU.api(`/solicitudes/${id}/cancelar`, { method: 'PUT' }); VU.showAlert('Solicitud cancelada', 'info'); cargar(); }
+        catch (err) { VU.showAlert(err.message, 'danger'); }
+    }
+    window.aceptarSolicitud = aceptarSolicitud;
+    window.atenderSolicitud = atenderSolicitud;
+    window.cancelarSolicitud = cancelarSolicitud;
+
+    async function cargar() {
+        try {
+            const todas = await VU.api('/solicitudes');
+            if (user.rol === 2) {
+                const mias = todas.filter(s => s.usuarioSolicitanteId === user.usuarioId);
+                root.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="mb-0">Hola, ${escapeHtml(user.nombre)}</h2>
+                            <small class="text-muted">Solicitante</small>
+                        </div>
+                        <a href="/Solicitudes/Crear" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nueva solicitud</a>
+                    </div>
+                    <h4 class="mt-4 mb-3">Tus solicitudes</h4>
+                    ${renderSolicitudesGrid(mias, { mostrarCancelar: true, mostrarResena: true, destinatarioForResena: s => s.voluntarioAsignadoId })}
+                `;
+            } else {
+                const pendientes = todas.filter(s => s.estado === 1);
+                const aceptadas = todas.filter(s => s.estado === 2 && s.voluntarioAsignadoId === user.usuarioId);
+                root.innerHTML = `
+                    <div class="mb-4">
+                        <h2 class="mb-0">Hola, ${escapeHtml(user.nombre)}</h2>
+                        <small class="text-muted">Voluntario</small>
+                    </div>
+                    <h4 class="mt-4 mb-3"><i class="bi bi-clock"></i> Solicitudes pendientes</h4>
+                    ${renderSolicitudesGrid(pendientes, { mostrarAceptar: true })}
+                    <h4 class="mt-5 mb-3"><i class="bi bi-check2-circle"></i> Tus solicitudes aceptadas</h4>
+                    ${renderSolicitudesGrid(aceptadas, { mostrarAtender: true, mostrarResena: true, destinatarioForResena: s => s.usuarioSolicitanteId })}
+                `;
+            }
+        } catch (err) {
+            VU.showAlert(err.message, 'danger');
+        }
+    }
+
+    cargar();
+</script>
+}

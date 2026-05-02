@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_refresh"
+        android:title="@string/refrescar"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_mapa"
+        android:title="@string/mapa"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_perfil"
+        android:title="@string/perfil"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_logout"
+        android:title="@string/cerrar_sesion"
+        app:showAsAction="never" />
+</menu>

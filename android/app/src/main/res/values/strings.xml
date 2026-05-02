@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vecinos Unidos</string>
+    <string name="iniciar_sesion">Iniciar sesión</string>
+    <string name="registrarse">Registrarse</string>
+    <string name="email">Email</string>
+    <string name="password">Contraseña</string>
+    <string name="nombre">Nombre</string>
+    <string name="telefono">Teléfono</string>
+    <string name="rol">Rol</string>
+    <string name="no_tenes_cuenta">¿No tenés cuenta? Registrate</string>
+    <string name="titulo">Título</string>
+    <string name="descripcion">Descripción</string>
+    <string name="guardar">Guardar</string>
+    <string name="crear_solicitud">Crear solicitud</string>
+    <string name="mapa">Mapa</string>
+    <string name="perfil">Perfil</string>
+    <string name="cerrar_sesion">Cerrar sesión</string>
+    <string name="refrescar">Refrescar</string>
+    <string name="sin_solicitudes">No hay solicitudes</string>
+</resources>
